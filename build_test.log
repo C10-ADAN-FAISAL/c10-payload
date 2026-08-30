@@ -1,0 +1,16 @@
+SDK: C:\Android\Sdk
+build-tools: 36.0.0
+platform: android-36
+> aapt2 compile
+> aapt2 link
+> javac
+> d8 (dex)
+> zipalign
+> apksigner sign
+> apksigner verify
+    Signer #1 certificate DN: CN=Android Debug, OU=C2, O=HackerAI, C=PK
+    Signer #1 certificate SHA-256 digest: 6c336b923687e9da6fb1d243383e2298a0dfbe016ffaeec994e49c001fa9cc5f
+    Signer #1 certificate SHA-1 digest: 5231c48cfbd04a2d86df77e97178ba4cb0963f50
+    Signer #1 certificate MD5 digest: 5f7e598395e3d1cb2b6e3a9384077b3a
+DONE: C:\android-c2\payloads\com_hacker_c2_807fed9593.apk
+APK: C:\android-c2\payloads\com_hacker_c2_807fed9593.apk

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Android C2 - Dashboard</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+    <h1>Android<span>C2</span> Console</h1>
+    <nav>
+        <a href="/" class="active">Dashboard</a>
+        <a href="/payload">Payload Generator</a>
+    </nav>
+</header>
+<main>
+    <div class="cards">
+        <div class="card green"><div class="num" id="stOnline">0</div><div class="lbl">Online Devices</div></div>
+        <div class="card blue"><div class="num" id="stTotal">0</div><div class="lbl">Total Registered</div></div>
+        <div class="card orange"><div class="num" id="stPerms">0</div><div class="lbl">Total Permissions</div></div>
+    </div>
+
+    <div class="panel">
+        <h3>Connected Devices</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Device</th><th>Android</th><th>Battery</th><th>Network</th>
+                    <th>Permissions</th><th>IP</th><th>Last Seen</th><th>Status</th><th></th>
+                </tr>
+            </thead>
+            <tbody id="devRows">
+                <tr><td colspan="9" class="empty">Loading...</td></tr>
+            </tbody>
+        </table>
+        <p class="small muted mt">
+            Tip: Agent phone aur server ek hi WiFi par hon. Payload generator se APK bana kar phone par install karein.
+        </p>
+    </div>
+</main>
+<script src="/static/app.js"></script>
+<script>
+async function refresh() {
+    try {
+        const d = await api("/api/devices");
+        document.getElementById("stOnline").textContent = d.devices.filter(x => x.online).length;
+        document.getElementById("stTotal").textContent = d.count;
+        document.getElementById("stPerms").textContent = d.devices.reduce((a, x) => a + x.permissions_count, 0);
+        const tb = document.getElementById("devRows");
+        if (!d.devices.length) {
+            tb.innerHTML = '<tr><td colspan="9" class="empty">Koi device connected nahi. Payload generator se APK banao aur phone par install karo.</td></tr>';
+            return;
+        }
+        tb.innerHTML = d.devices.map(dev => `
+            <tr>
+                <td><div class="model">${esc(dev.model || "Unknown")}</div>
+                    <div class="small muted">${esc(dev.manufacturer || "")}</div></td>
+                <td>${esc(dev.android_version || "")} <span class="small muted">(API ${dev.sdk || "?"})</span></td>
+                <td>${dev.battery >= 0 ? dev.battery + "%" : "-"}</td>
+                <td>${esc(dev.network_type || "-")}</td>
+                <td>${dev.permissions_count}</td>
+                <td class="small">${esc(dev.ip || "-")}</td>
+                <td class="small muted">${timeAgo(dev.last_seen)}</td>
+                <td><span class="badge ${dev.online ? "online" : "offline"}">${dev.online ? "ONLINE" : "OFFLINE"}</span></td>
+                <td><a class="btn small primary" href="/device/${esc(dev.id)}">Open</a></td>
+            </tr>`).join("");
+    } catch (e) {
+        document.getElementById("devRows").innerHTML =
+            '<tr><td colspan="9" class="empty">Error: ' + esc(e.message) + '</td></tr>';
+    }
+}
+refresh();
+setInterval(refresh, 4000);
+</script>
+</body>
+</html>
